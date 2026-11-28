@@ -117,7 +117,7 @@ Cada rol ve en el menú solo lo suyo, y una pantalla de otro rol escrita a mano 
 | Coordinador/Técnico | Bandeja del taller (órdenes Solicitadas, Aprobadas, En Ejecución y En Espera) | Órdenes (diagnosticar, iniciar, técnicos, horas, repuestos, reanudar, completar), alertas de Preventivo, Reporte de costos y consulta de Vehículos, Repuestos y catálogos. |
 | Solicitante/Consulta | Mis solicitudes | Sus solicitudes (registrar y seguir su avance) y consulta de Vehículos. |
 
-Los tres roles cambian su propia contraseña desde el enlace "Cambiar contraseña" de la barra superior.
+Los tres roles cambian su propia contraseña desde la opción "Cambiar contraseña" del menú que se abre al tocar su nombre en la barra superior.
 
 ### Organización de `frontend/src`
 

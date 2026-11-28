@@ -1,8 +1,9 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
-import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { ChevronDown, KeyRound, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import IndicadorCarga from '@/components/shared/IndicadorCarga'
 import { Button } from '@/components/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
 import { menuDelRol } from './menu'
@@ -54,19 +55,34 @@ export default function AppLayout() {
         Saltar al contenido
       </a>
 
-      {/* La barra queda fija arriba: usuario, rol y "Cerrar sesión" siempre a la vista (enunciado 5.1) */}
+      {/* La barra queda fija arriba: usuario, rol y el botón "Cerrar sesión" siempre a la vista (enunciado Avance 2, 4.2) */}
       <header className="sobre-azul sticky top-0 z-30 flex h-14 shrink-0 items-center gap-4 bg-primary px-6 text-primary-foreground">
         <span className="text-xl font-bold tracking-[0.06em]">SGMA</span>
         {/* En tablet el subtítulo cede su espacio al usuario y a las acciones, que no se parten en dos líneas */}
         <span className="hidden border-l border-primary-foreground/40 pl-4 text-[0.9375rem] whitespace-nowrap lg:inline">Mantenimiento de flota</span>
         <span className="flex-1" />
-        <span className="text-right text-[0.9375rem] leading-tight">
-          <strong className="block font-semibold">{usuario?.nombreCompleto}</strong>
-          <span>{usuario?.rolNombre}</span>
-        </span>
-        <Link to="/cuenta/clave" className="rounded-sm px-2 py-1.5 text-[0.9375rem] whitespace-nowrap underline underline-offset-4 hover:no-underline">
-          Cambiar contraseña
-        </Link>
+        {/* Nombre y rol siempre a la vista; al tocarlos se abren los datos de la cuenta y "Cambiar contraseña" */}
+        <DropdownMenu>
+          <DropdownMenuTrigger className="flex items-center gap-2 rounded-sm px-2 py-1 text-right text-[0.9375rem] leading-tight hover:bg-primary-foreground/15 data-[state=open]:bg-primary-foreground/15">
+            <span>
+              <strong className="block font-semibold">{usuario?.nombreCompleto}</strong>
+              <span>{usuario?.rolNombre}</span>
+            </span>
+            <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64 p-1.5">
+            <DropdownMenuLabel className="flex flex-col gap-0.5 px-2 py-1.5 font-normal">
+              <strong className="text-[0.9375rem] font-semibold text-foreground">{usuario?.nombreCompleto}</strong>
+              <span className="text-sm text-foreground">{usuario?.rolNombre}</span>
+              <span className="mt-1 text-sm text-muted-foreground">Usuario: {usuario?.login}</span>
+              {usuario?.correo && <span className="text-sm break-all text-muted-foreground">{usuario.correo}</span>}
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild className="px-2 py-2 text-[0.9375rem]">
+              <Link to="/cuenta/clave"><KeyRound aria-hidden="true" />Cambiar contraseña</Link>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button
           variant="ghost"
           size="sm"
