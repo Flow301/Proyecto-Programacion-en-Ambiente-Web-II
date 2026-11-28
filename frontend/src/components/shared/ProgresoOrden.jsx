@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Ban, BadgeCheck, Check, CircleX, Clock, FileText, Flag, Search, Wrench } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatFecha, formatFechaCorta } from '@/utils/format'
@@ -49,12 +50,21 @@ export default function ProgresoOrden({ estado, fechas = {}, diasEnEstado, deten
   const completada = estado === 'Completada'
   const indiceCorte = cortada ? Math.max(PASOS.indexOf(detenidaEn), 0) : -1
   const indiceActual = enEspera ? PASOS.indexOf('En Ejecución') : cortada ? indiceCorte : PASOS.indexOf(estado)
+  // Si la ruta no cabe y se desplaza, arranca mostrando el paso actual
+  const ruta = useRef(null)
+  useEffect(() => {
+    const caja = ruta.current
+    const paso = caja?.querySelector('[aria-current]')
+    if (paso && caja.scrollWidth > caja.clientWidth) caja.scrollLeft = paso.offsetLeft - (caja.clientWidth - paso.offsetWidth) / 2
+  }, [estado])
   const dias = diasEnEstado == null ? null : <> <Separador /> <span className="whitespace-nowrap">{diasEnEstado} {diasEnEstado === 1 ? 'día' : 'días'}</span></>
 
   return (
-    // La ruta mide su propio ancho (container query): en un bloque angosto las fechas pierden el año
-    <div className="@container">
-    <ol aria-label="Progreso de la orden" className={cn('grid grid-cols-5 gap-x-3 tabular-nums', cortada && 'pt-9')}>
+    // La ruta mide su propio ancho (container query): en un bloque angosto las fechas pierden el año.
+    // Por debajo de 34rem los nombres de los pasos se enciman: la ruta se desplaza de lado dentro de su bloque
+    // (el relleno vertical deja ver el anillo del poste actual; el margen negativo lo compensa)
+    <div ref={ruta} className="@container relative -my-2.5 overflow-x-auto py-2.5">
+    <ol aria-label="Progreso de la orden" className={cn('grid min-w-[34rem] grid-cols-5 gap-x-3 tabular-nums', cortada && 'pt-9')}>
       {PASOS.map((paso, i) => {
         const esActual = i === indiceActual && !enEspera && !cortada
         const recorrido = i < indiceActual || (i === indiceActual && (enEspera || cortada)) || completada
@@ -81,11 +91,11 @@ export default function ProgresoOrden({ estado, fechas = {}, diasEnEstado, deten
           >
             {tramo}
             {esActual ? (
-              <span className={cn(POSTE, '-mt-1.5 h-11 w-8 text-white ring-4', poste)} aria-hidden="true">
+              <span className={cn(POSTE, '-mt-1.5 h-11 w-8 text-primary-foreground ring-4', poste)} aria-hidden="true">
                 <Icono className="size-4" />
               </span>
             ) : recorrido ? (
-              <span className={cn(POSTE, 'h-[34px] w-6 text-white', completada ? 'bg-exito' : 'bg-recorrido')} aria-hidden="true">
+              <span className={cn(POSTE, 'h-[34px] w-6 text-primary-foreground', completada ? 'bg-exito' : 'bg-recorrido')} aria-hidden="true">
                 {completada && ultimo ? <Flag className="size-3.5" /> : <Check className="size-3.5" />}
               </span>
             ) : (
@@ -107,7 +117,7 @@ export default function ProgresoOrden({ estado, fechas = {}, diasEnEstado, deten
               <div aria-current="step" className="flex flex-col items-center">
                 <span aria-hidden="true" className="h-4 border-l-[3px] border-espera" />
                 <div className="flex w-max max-w-64 items-center gap-2.5 rounded-sm bg-espera-tinte px-3 py-2 text-left text-espera-texto">
-                  <span className={cn(POSTE, 'h-[38px] w-7 shrink-0 bg-espera text-white')} aria-hidden="true">
+                  <span className={cn(POSTE, 'h-[38px] w-7 shrink-0 bg-espera text-primary-foreground')} aria-hidden="true">
                     <Clock className="size-4" />
                   </span>
                   <span>
@@ -125,7 +135,7 @@ export default function ProgresoOrden({ estado, fechas = {}, diasEnEstado, deten
                   <strong className={cn('text-[0.9375rem]', cortada.texto)}>{estado}</strong>
                   <span className="text-sm text-muted-foreground"> <Separador /> {formatFecha(fechas[estado])}</span>
                 </span>
-                <span className={cn('grid size-10 place-items-center rounded-full text-white ring-4 ring-card', cortada.fondo)} aria-hidden="true">
+                <span className={cn('grid size-10 place-items-center rounded-full text-primary-foreground ring-4 ring-card', cortada.fondo)} aria-hidden="true">
                   <cortada.Icono className="size-5" />
                 </span>
               </span>

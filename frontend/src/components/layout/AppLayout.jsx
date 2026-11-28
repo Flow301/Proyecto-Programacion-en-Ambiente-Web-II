@@ -88,10 +88,12 @@ export default function AppLayout() {
           variant="ghost"
           size="sm"
           className="border-primary-foreground/70 text-primary-foreground hover:bg-primary-foreground/15"
+          title="Cerrar sesión"
           onClick={() => cerrarSesion()}
         >
           <LogOut aria-hidden="true" />
-          Cerrar sesión
+          {/* En celular queda el ícono para que el rol se lea completo; el texto sigue para lectores de pantalla */}
+          <span className="max-sm:sr-only">Cerrar sesión</span>
         </Button>
       </header>
 

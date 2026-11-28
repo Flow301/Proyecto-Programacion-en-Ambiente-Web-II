@@ -195,4 +195,9 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* El ícono de "procesando" sigue girando, más lento: sin él, un botón que no cambia de texto parece congelado */
+  .animate-spin {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
