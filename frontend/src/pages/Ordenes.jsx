@@ -68,7 +68,7 @@ export default function Ordenes() {
         acciones={(esAdmin || esSolicitante) && <Button asChild><Link to="/ordenes/nueva"><Plus aria-hidden="true" />Nueva solicitud</Link></Button>}
       />
       <BarraFiltros onLimpiar={filtros.limpiar} hayFiltros={filtros.hayFiltros}>
-        <CampoBusqueda valor={buscar} onCambiar={(texto) => filtros.cambiar('buscar', texto)} ayuda="Código de la orden, vehículo, placa o tipo." />
+        <CampoBusqueda valor={buscar} onCambiar={(texto) => filtros.cambiar('buscar', texto)} ayuda="Código de la orden, vehículo, placa o tipo" />
         <fieldset className="flex min-w-0 flex-col gap-1.5">
           <legend className="mb-1.5 text-sm font-semibold">Estado</legend>
           <div className="flex flex-wrap gap-1.5">

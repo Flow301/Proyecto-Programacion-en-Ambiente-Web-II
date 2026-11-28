@@ -3,7 +3,7 @@ import { Search, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
-const ESPERA_MS = 350
+const ESPERA_MS = 600   // lo bastante para escribir una palabra completa sin que la tabla cambie con cada letra
 const MAX_LARGO = 50   // el mismo límite que valida la API (Busqueda.MaxLargo)
 
 /**
@@ -11,7 +11,8 @@ const MAX_LARGO = 50   // el mismo límite que valida la API (Busqueda.MaxLargo)
  * Busca cuando el usuario deja de escribir un momento (o de inmediato con Enter), para no consultar la API por cada tecla.
  * - valor: el texto que está en la URL (useFiltrosUrl().valor('buscar')).
  * - onCambiar(texto): guarda el texto en la URL; vacío quita la búsqueda.
- * - ayuda: en qué campos busca (ej. "Código, vehículo o placa"); se muestra como texto de ayuda del campo.
+ * - ayuda: en qué campos busca (ej. "Código, vehículo o placa"). Va como placeholder y no como línea debajo,
+ *   para que el campo tenga la misma altura que los demás filtros y quede alineado con ellos.
  */
 export default function CampoBusqueda({ valor, onCambiar, ayuda, id = 'buscar', className }) {
   const [texto, setTexto] = useState(valor)
@@ -32,7 +33,7 @@ export default function CampoBusqueda({ valor, onCambiar, ayuda, id = 'buscar', 
   }, [texto, valor])
 
   return (
-    <div className={cn('flex w-72 flex-col gap-1.5', className)}>
+    <div className={cn('flex w-96 max-w-full flex-col gap-1.5', className)}>
       <label htmlFor={id} className="text-sm font-semibold">Buscar</label>
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -43,7 +44,7 @@ export default function CampoBusqueda({ valor, onCambiar, ayuda, id = 'buscar', 
           maxLength={MAX_LARGO}
           autoComplete="off"
           spellCheck={false}
-          aria-describedby={ayuda ? `${id}-ayuda` : undefined}
+          placeholder={ayuda}
           className="pr-9 pl-9 [&::-webkit-search-cancel-button]:appearance-none"
           onChange={(e) => setTexto(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); cambiarRef.current(texto.trim()) } }}
@@ -59,7 +60,6 @@ export default function CampoBusqueda({ valor, onCambiar, ayuda, id = 'buscar', 
           </button>
         )}
       </div>
-      {ayuda && <span id={`${id}-ayuda`} className="text-sm text-muted-foreground">{ayuda}</span>}
     </div>
   )
 }

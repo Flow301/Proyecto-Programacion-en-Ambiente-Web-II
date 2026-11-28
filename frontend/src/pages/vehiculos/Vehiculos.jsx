@@ -48,7 +48,7 @@ export default function Vehiculos() {
         acciones={esAdmin && <Button asChild><Link to="/vehiculos/nuevo" state={desde}><Plus aria-hidden="true" />Nuevo vehículo</Link></Button>}
       />
       <BarraFiltros onLimpiar={filtros.limpiar} hayFiltros={filtros.hayFiltros}>
-        <CampoBusqueda valor={buscar} onCambiar={(texto) => filtros.cambiar('buscar', texto)} ayuda="Código, nombre, placa, marca o modelo." />
+        <CampoBusqueda valor={buscar} onCambiar={(texto) => filtros.cambiar('buscar', texto)} ayuda="Código, nombre, placa, marca o modelo" />
         {!esSolicitante && (
           <div className="flex w-64 flex-col gap-1.5">
             <label htmlFor="filtro-categoria" className="text-sm font-semibold">Categoría</label>

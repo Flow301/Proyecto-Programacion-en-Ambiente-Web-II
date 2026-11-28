@@ -97,8 +97,8 @@ export default function Preventivo() {
       {todoAlDia && esAdmin && <EstadoVacio tipo="positivo" titulo="Todos los activos están al día según su uso registrado" className="bg-card" />}
 
       <BarraFiltros onLimpiar={filtros.limpiar} hayFiltros={filtros.hayFiltros}>
-        <CampoBusqueda valor={buscar} onCambiar={(t) => filtros.cambiar('buscar', t)} ayuda="Código, nombre, placa o categoría." />
-        <LeyendaPreventivo className="self-center" />
+        <CampoBusqueda valor={buscar} onCambiar={(t) => filtros.cambiar('buscar', t)} ayuda="Código, nombre, placa o categoría" />
+        <LeyendaPreventivo className="min-h-10" />
       </BarraFiltros>
       <TablaPaginada
         titulo="Resultado de la evaluación del mantenimiento preventivo"

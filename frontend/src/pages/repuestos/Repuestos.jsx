@@ -54,7 +54,7 @@ export default function Repuestos() {
         acciones={esAdmin && <Button asChild><Link to="/repuestos/nuevo"><Plus aria-hidden="true" />Nuevo repuesto</Link></Button>}
       />
       <BarraFiltros onLimpiar={filtros.limpiar} hayFiltros={filtros.hayFiltros}>
-        <CampoBusqueda valor={buscar} onCambiar={(texto) => filtros.cambiar('buscar', texto)} ayuda="Código o nombre del repuesto." />
+        <CampoBusqueda valor={buscar} onCambiar={(texto) => filtros.cambiar('buscar', texto)} ayuda="Código o nombre del repuesto" />
         <label className="flex min-h-10 items-center gap-3 text-[0.9375rem] font-semibold">
           <Checkbox checked={bajoMinimo} onCheckedChange={(v) => filtros.cambiar('bajoMinimo', v === true ? 'true' : '')} />
           Solo stock bajo el mínimo

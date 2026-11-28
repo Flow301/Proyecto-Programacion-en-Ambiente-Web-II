@@ -72,7 +72,7 @@ export default function Tecnicos() {
         )}
       />
       <BarraFiltros onLimpiar={filtros.limpiar} hayFiltros={filtros.hayFiltros}>
-        <CampoBusqueda valor={buscar} onCambiar={(texto) => filtros.cambiar('buscar', texto)} ayuda="Nombre o identificación." />
+        <CampoBusqueda valor={buscar} onCambiar={(texto) => filtros.cambiar('buscar', texto)} ayuda="Nombre o identificación" />
         <div className="flex w-64 flex-col gap-1.5">
           <label htmlFor="filtro-especialidad" className="text-sm font-semibold">Especialidad</label>
           <ListaOpciones id="filtro-especialidad" value={idEspecialidad} onChange={(v) => filtros.cambiar('idEspecialidad', v)} todas="Todas las especialidades"
