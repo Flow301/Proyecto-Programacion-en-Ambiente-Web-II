@@ -53,11 +53,13 @@ export default function TablaPaginada({
   const hasta = Math.min(pagina * tamano, totalRegistros)
 
   return (
-    <div className={cn('rounded-sm border bg-card', className)}>
-      {cargando ? (
+    // Al buscar, filtrar o cambiar de página quedan a la vista los resultados anteriores, atenuados, y los nuevos
+    // aparecen con un fundido; el esqueleto de carga solo sale la primera vez, cuando todavía no hay filas
+    <div className={cn('rounded-sm border bg-card', className)} aria-busy={cargando}>
+      {cargando && filas.length === 0 ? (
         <IndicadorCarga forma="tabla" columnas={columnas.length} texto={`Cargando ${nombre}…`} />
       ) : (
-        <Table className="text-[0.9375rem] tabular-nums">
+        <Table className={cn('text-[0.9375rem] tabular-nums transition-opacity duration-200 motion-reduce:transition-none', cargando && 'pointer-events-none opacity-50')}>
           <TableCaption className="sr-only">{titulo}</TableCaption>
           <TableHeader className="[&_tr]:border-border">
             <TableRow className="hover:bg-transparent">
