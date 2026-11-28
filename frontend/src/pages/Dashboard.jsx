@@ -52,7 +52,7 @@ export default function Dashboard() {
 
       {/* Las dos listas de alertas, una al lado de la otra en escritorio para verlas sin desplazarse */}
       {!dashboard.error && (
-        <div className="grid gap-5 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           <BloqueSeccion
             titulo="Mantenimiento preventivo"
             detalle={datos && `${formatNumero(datos.preventivosVencidos)} ${datos.preventivosVencidos === 1 ? 'vencido' : 'vencidos'} y ${formatNumero(datos.preventivosProximos)} ${datos.preventivosProximos === 1 ? 'próximo' : 'próximos'}. Se muestran los 10 más urgentes.`}

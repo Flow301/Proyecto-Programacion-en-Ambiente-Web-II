@@ -56,17 +56,18 @@ export default function AppLayout() {
       </a>
 
       {/* La barra queda fija arriba: usuario, rol y el botón "Cerrar sesión" siempre a la vista (enunciado Avance 2, 4.2) */}
-      <header className="sobre-azul sticky top-0 z-30 flex h-14 shrink-0 items-center gap-4 bg-primary px-6 text-primary-foreground">
+      <header className="sobre-azul sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 bg-primary px-4 text-primary-foreground sm:gap-4 sm:px-6">
         <span className="text-xl font-bold tracking-[0.06em]">SGMA</span>
         {/* En tablet el subtítulo cede su espacio al usuario y a las acciones, que no se parten en dos líneas */}
         <span className="hidden border-l border-primary-foreground/40 pl-4 text-[0.9375rem] whitespace-nowrap lg:inline">Mantenimiento de flota</span>
         <span className="flex-1" />
         {/* Nombre y rol siempre a la vista; al tocarlos se abren los datos de la cuenta y "Cambiar contraseña" */}
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-2 rounded-sm px-2 py-1 text-right text-[0.9375rem] leading-tight hover:bg-primary-foreground/15 data-[state=open]:bg-primary-foreground/15">
-            <span>
-              <strong className="block font-semibold">{usuario?.nombreCompleto}</strong>
-              <span>{usuario?.rolNombre}</span>
+          <DropdownMenuTrigger className="flex min-w-0 items-center gap-2 rounded-sm px-2 py-1 text-right text-[0.9375rem] leading-tight hover:bg-primary-foreground/15 data-[state=open]:bg-primary-foreground/15">
+            {/* En celular el nombre y el rol se recortan con "…"; completos se leen al abrir el menú */}
+            <span className="min-w-0">
+              <strong className="block truncate font-semibold">{usuario?.nombreCompleto}</strong>
+              <span className="block truncate">{usuario?.rolNombre}</span>
             </span>
             <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
           </DropdownMenuTrigger>
@@ -140,7 +141,7 @@ export default function AppLayout() {
           ))}
         </nav>
 
-        <main id="contenido" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-5 px-8 pt-6 pb-12">
+        <main id="contenido" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-5 px-4 pt-6 pb-12 sm:px-8">
           {/* Mientras se descarga una pantalla, el menú y la barra quedan quietos y el contenido muestra su esqueleto */}
           <Suspense fallback={<IndicadorCarga forma="detalle" texto="Cargando la pantalla…" />}>
             <Outlet />

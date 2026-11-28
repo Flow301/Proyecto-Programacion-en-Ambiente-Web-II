@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
  */
 export default function BarraFiltros({ children, onLimpiar, hayFiltros = false, className }) {
   return (
-    <div role="search" aria-label="Filtros" className={cn('flex flex-wrap items-end gap-x-6 gap-y-3 rounded-sm border bg-card px-4 py-3.5', className)}>
+    <div role="search" aria-label="Filtros" className={cn('flex flex-wrap items-end gap-x-6 gap-y-3 rounded-sm border bg-card px-4 py-3.5 [&>*]:max-w-full', className)}>
       {children}
       {onLimpiar && (
         <Button variant="ghost" className="ml-auto" disabled={!hayFiltros} onClick={onLimpiar}>

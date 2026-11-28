@@ -264,7 +264,7 @@ function HistorialOrden({ idOrden }) {
 
 function Datos({ filas }) {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-[0.9375rem] tabular-nums">
+    <dl className="grid grid-cols-[fit-content(50%)_minmax(0,1fr)] gap-x-6 gap-y-2.5 text-[0.9375rem] tabular-nums">
       {filas.map(([etiqueta, valor]) => (
         <div key={etiqueta} className="contents">
           <dt className="text-muted-foreground">{etiqueta}</dt>

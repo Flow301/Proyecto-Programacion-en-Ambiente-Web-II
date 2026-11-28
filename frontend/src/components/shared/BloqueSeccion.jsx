@@ -10,14 +10,14 @@ export default function BloqueSeccion({ titulo, detalle, acciones, sinRelleno = 
   const id = useId()
   return (
     <section aria-labelledby={id} className={cn('rounded-sm border bg-card', className)}>
-      <div className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 pt-4', sinRelleno ? 'pb-2' : 'pb-3')}>
-        <div className="flex flex-col gap-0.5">
+      <div className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-4 sm:px-6', sinRelleno ? 'pb-2' : 'pb-3')}>
+        <div className="flex min-w-0 flex-col gap-0.5">
           <h2 id={id} className="text-lg font-semibold">{titulo}</h2>
           {detalle && <div className="text-sm text-muted-foreground">{detalle}</div>}
         </div>
         {acciones && <div className="flex flex-wrap items-center gap-2">{acciones}</div>}
       </div>
-      <div className={sinRelleno ? '' : 'px-6 pb-5'}>{children}</div>
+      <div className={sinRelleno ? '' : 'px-4 pb-5 sm:px-6'}>{children}</div>
     </section>
   )
 }

@@ -11,11 +11,11 @@ export default function Paginacion({ pagina, totalPaginas, totalRegistros, nombr
       <div className="flex items-center gap-2">
         <Button variant="outline" disabled={cargando || pagina <= 1} onClick={() => onCambiar(pagina - 1)}>
           <ChevronLeft aria-hidden="true" />
-          Anterior
+          <span className="max-sm:sr-only">Anterior</span>
         </Button>
         <span aria-live="polite">Página {pagina} de {totalPaginas}</span>
         <Button variant="outline" disabled={cargando || pagina >= totalPaginas} onClick={() => onCambiar(pagina + 1)}>
-          Siguiente
+          <span className="max-sm:sr-only">Siguiente</span>
           <ChevronRight aria-hidden="true" />
         </Button>
       </div>

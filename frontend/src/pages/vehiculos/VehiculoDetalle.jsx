@@ -126,7 +126,7 @@ export default function VehiculoDetalle() {
         ) : nuevaSolicitud}
       />
 
-      <div className="grid items-start gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
         <BloqueSeccion titulo="Datos generales">
           {/* Los datos propios del contexto (placa, marca, modelo, año y kilometraje) van con los generales */}
           <Datos filas={[
@@ -147,7 +147,7 @@ export default function VehiculoDetalle() {
 
       <OrdenesVehiculo key={`o${version}`} v={v} />
 
-      <div className="grid items-start gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
         <HistorialVehiculo key={`h${version}`} v={v} />
         <LecturasVehiculo key={`l${version}`} v={v} />
       </div>
@@ -346,7 +346,7 @@ function LecturasVehiculo({ v }) {
 
 function Datos({ filas }) {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-[0.9375rem] tabular-nums">
+    <dl className="grid grid-cols-[fit-content(50%)_minmax(0,1fr)] gap-x-6 gap-y-2.5 text-[0.9375rem] tabular-nums">
       {filas.map(([etiqueta, valor]) => (
         <div key={etiqueta} className="contents">
           <dt className="text-muted-foreground">{etiqueta}</dt>

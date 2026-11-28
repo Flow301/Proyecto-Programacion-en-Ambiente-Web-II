@@ -94,9 +94,9 @@ export default function RepuestoDetalle() {
         )}
       />
 
-      <div className="grid items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 2xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <BloqueSeccion titulo="Inventario">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-[0.9375rem] tabular-nums">
+          <dl className="grid grid-cols-[fit-content(50%)_minmax(0,1fr)] gap-x-6 gap-y-2.5 text-[0.9375rem] tabular-nums">
             <dt className="text-muted-foreground">Unidad de medida</dt><dd>{r.unidadMedida}</dd>
             <dt className="text-muted-foreground">Stock actual</dt><dd className="text-lg font-bold">{formatNumero(r.stockActual)}</dd>
             <dt className="text-muted-foreground">Stock mínimo</dt><dd>{formatNumero(r.stockMinimo)}</dd>
