@@ -20,8 +20,10 @@ public class CloudinaryAlmacenamiento : IAlmacenamientoArchivos
         _logger = logger;
         // https://res.cloudinary.com/<cuenta>/image/upload/v1764300000/sgma/activos/PKP-0001/<guid>.jpg
         // El grupo 1 es el public_id (sgma/activos/PKP-0001/<guid>): sin la versión ni la extensión.
+        // Solo las de sgma/activos: las fotos de demostración (sgma/demo) las comparten varios vehículos y todas las
+        // instalaciones, así que nunca se borran.
         _urlPropia = new Regex(
-            $@"^https://res\.cloudinary\.com/{Regex.Escape(cloudinary.Api.Account.Cloud)}/image/upload/(?:v\d+/)?(.+)\.\w+$");
+            $@"^https://res\.cloudinary\.com/{Regex.Escape(cloudinary.Api.Account.Cloud)}/image/upload/(?:v\d+/)?(sgma/activos/.+)\.\w+$");
     }
 
     public async Task<string?> SubirImagenAsync(string nombre, byte[] contenido)

@@ -194,7 +194,7 @@ public static class AmpliacionSeeder
         // =====================================================================================================
         // Vehículos y órdenes
         // =====================================================================================================
-        // Foto: archivo de wwwroot/imagenes/demo (créditos en CREDITOS.md); los vehículos del mismo modelo la comparten
+        // Foto: copia en Cloudinary de wwwroot/imagenes/demo (DemoData.UrlFotosDemo); los vehículos del mismo modelo la comparten
         private record CategoriaPlan(int IdCategoria, int Cantidad, bool Diesel, int KmDiaMin, int KmDiaMax,
             (string Marca, string Modelo, string Foto)[] Modelos, string[] Nombres, string Descripcion, decimal ValorMin, decimal ValorMax, Func<Random, string> Placa);
 
@@ -456,7 +456,7 @@ public static class AmpliacionSeeder
                         Placa = placa,
                         Marca = marca,
                         Modelo = modelo,
-                        Imagen = $"imagenes/demo/{foto}.jpg",
+                        Imagen = $"{DemoData.UrlFotosDemo}{foto}.jpg",
                         Anio = anio,
                         IntervaloKmPropio = intervaloPropio,
                         FechaRegistro = registro

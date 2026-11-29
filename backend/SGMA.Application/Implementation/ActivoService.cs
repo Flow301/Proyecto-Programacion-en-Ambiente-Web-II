@@ -368,7 +368,7 @@ public class ActivoService : IActivoService
         }
 
         // La anterior se borra solo después de guardar la nueva. EliminarAsync ignora las fotos de demostración
-        // (imagenes/demo), que son del repositorio y las comparten todas las instalaciones.
+        // (sgma/demo), que las comparten varios vehículos y todas las instalaciones.
         if (anterior is not null)
             await _almacenamiento.EliminarAsync(anterior);
 

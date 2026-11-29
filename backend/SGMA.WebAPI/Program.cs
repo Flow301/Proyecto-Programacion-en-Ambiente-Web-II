@@ -284,7 +284,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Sirve las fotos de demostración: /imagenes/demo/<archivo>.jpg (wwwroot). Las que sube el Administrador están en Cloudinary
+// Sirve wwwroot/imagenes/demo, los originales de las fotos de demostración, por si una base sembrada antes de
+// pasarlas a Cloudinary todavía apunta a ellos. Las fotos nuevas y las de los seeders están en Cloudinary
 // Antes de la autenticación: las imágenes no piden token (las carga un <img> del frontend)
 app.UseStaticFiles();
 

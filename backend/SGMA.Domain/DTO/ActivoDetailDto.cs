@@ -45,7 +45,7 @@ public record class ActivoDetailDto
     /// <example>21500000</example>
     public decimal ValorReferencia { get; set; }
 
-    /// <summary>URL de la imagen en Cloudinary, o ruta relativa de una foto de demostración (imagenes/demo); null si no tiene.</summary>
+    /// <summary>URL de la imagen en Cloudinary; null si no tiene.</summary>
     /// <example>https://res.cloudinary.com/sgma/image/upload/v1764300000/sgma/activos/PKP-0001/3f2c9a7e5b1d4c8e9a0b1c2d3e4f5a6b.jpg</example>
     public string? Imagen { get; set; }
 

@@ -18,6 +18,12 @@ public static partial class DemoData
     // Contraseña común solo de Development, pública a propósito: no es un secreto (docs/modelo-datos.md, "Usuarios").
     public const string ClaveDemo = "Demo2026!";
 
+    // ---------- Fotos de demostración ----------
+    // Copias en Cloudinary (carpeta sgma/demo de la cuenta del proyecto) de wwwroot/imagenes/demo, que sigue en el
+    // repositorio con sus créditos (CREDITOS.md). Las comparten varios vehículos y todas las instalaciones: la API
+    // nunca las borra, solo borra las de sgma/activos (CloudinaryAlmacenamiento). El nombre de la cuenta no es secreto.
+    public const string UrlFotosDemo = "https://res.cloudinary.com/bnoqgioq/image/upload/sgma/demo/";
+
     // admin lo crea MasterSeeder. Daniela Rojas está inactiva: prueba que un usuario inactivo no inicia sesión.
     public static List<Usuario> Usuarios() =>
     [
