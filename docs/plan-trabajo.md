@@ -268,6 +268,130 @@ La seguridad se adelantó a la semana 7, así que A adelanta el frontend base de
 
 ---
 
+## Investigación Aplicada: tema 5, almacenamiento de archivos en la nube
+
+Objetivo: que la imagen de cada vehículo se guarde en Cloudinary y no en `wwwroot/imagenes/activos`, y entregar los dos documentos de la investigación.
+
+**Entregables.** Los dos llevan portada con los integrantes:
+
+- **Resumen ejecutivo** (5 a 7 páginas). Son las 9 secciones de la ficha del enunciado, más lo que pide el tema 5:
+  - por qué la nube y no el disco local ni `varbinary` en SQL Server;
+  - el flujo de subida;
+  - la estrategia de nombres.
+- **Documento técnico** (mínimo 15 páginas). Es una guía paso a paso con el formato del laboratorio de ejemplo del profesor: barras de título negras, capturas con marcadores numerados, código completo de cada archivo, pruebas en Scalar con sus resultados esperados y comprobación en SQL Server.
+
+**Decisiones.**
+
+- **Servicio:** Cloudinary con el plan gratuito, que no pide tarjeta.
+- **Paquete:** `CloudinaryDotNet` en `SGMA.Infrastructure`. Se documenta en [convenciones](convenciones.md) antes de agregarlo.
+- **Claves:** `Cloudinary:CloudName`, `Cloudinary:ApiKey` y `Cloudinary:ApiSecret`, en User Secrets.
+- **Nombres:** `sgma/activos/{código}/{GUID}`. `Activo.Imagen` guarda la URL completa y no hace falta migración.
+- **Se mantiene igual:** el endpoint `PUT api/Activo/{id}/imagen` y la validación actual (JPG, PNG o WebP de hasta 2 MB, reconocidos por su contenido). Las fotos de demostración siguen en `wwwroot/imagenes/demo`.
+
+**Orden de trabajo.**
+
+1. Primero el código.
+2. Las capturas se toman al hacer cada paso.
+3. Con el código terminado se escribe la guía.
+4. El resumen ejecutivo va al final, resumiendo la guía.
+
+### Integrante A: backend y pruebas
+
+**Código**
+
+- Documentar `CloudinaryDotNet` en las convenciones e instalarlo.
+- Crear `IAlmacenamientoArchivos` en `Infrastructure/Interfaces` y `CloudinaryAlmacenamiento` en `Infrastructure/Implementation`:
+  - con `Api.Secure = true`;
+  - revisando `result.Error`, porque el SDK no lanza excepciones;
+  - borrando solo las URL de su propia cuenta.
+- Configurar `Program.cs`: leer las claves de User Secrets, detener el arranque si falta alguna y registrar los servicios.
+- Cambiar `ActivoService.ActualizarImagenAsync` y `ActivoController`:
+  - subir la foto con nombre único;
+  - responder 502 si Cloudinary falla;
+  - borrar la foto nueva si falla el guardado en la base;
+  - borrar la foto anterior después de guardar.
+- Actualizar los `<example>` de `ActivoListDto` y `ActivoDetailDto` con una URL de Cloudinary.
+- Probar en Scalar con el vehículo 2, en este orden. Solo se prueba lo que pide el enunciado:
+  - foto válida (200);
+  - consulta (200, la URL quedó guardada);
+  - reemplazo por otra foto (200, y la anterior desaparece de Cloudinary);
+  - 3 MB (400);
+  - `.gif` renombrado a `.jpg` (400).
+
+**Capturas:**
+
+- NuGet y los archivos nuevos en el explorador de soluciones;
+- el token puesto en Scalar y cada prueba en Scalar;
+- consulta en SSMS con la URL;
+- Media Library con las carpetas `sgma/activos/...` y una foto con su detalle.
+
+**Documento técnico:**
+
+- flujo de subida con su diagrama y estrategia de nombres;
+- instalación del paquete;
+- secciones de `SGMA.Infrastructure`, `Program.cs`, `ActivoService` (con la tabla de decisiones) y `ActivoController`;
+- pruebas en Scalar con la tabla de resultados esperados;
+- comprobación en SSMS y en Cloudinary.
+
+**Resumen ejecutivo:** sección 3 (integración), sección 7 (demostración), flujo de subida y estrategia de nombres.
+
+### Integrante B: cuenta, frontend, documentación y armado
+
+**Código y documentación del repositorio**
+
+- Crear la cuenta de Cloudinary de la demo y pasarle a A las claves de forma privada, nunca por el repositorio.
+- README: crear la cuenta y los tres comandos de `dotnet user-secrets set "Cloudinary:..."`.
+- Frontend:
+  - quitar el parámetro `?v=` de `VehiculoFormulario.jsx` y `VehiculoDetalle.jsx`;
+  - en `urlImagen`, pedir a Cloudinary la miniatura reducida (`c_fill,w_96,h_72,f_auto,q_auto`).
+- [Modelo de datos](modelo-datos.md): `Imagen` guarda la URL de Cloudinary.
+- Probar en el navegador:
+  - registrar la Pickup de inspección CL-345120 y subir su foto;
+  - verla en el listado y el detalle;
+  - reemplazarla;
+  - confirmar que los vehículos sembrados siguen mostrando su foto de demostración.
+
+**Capturas:**
+
+- registro en Cloudinary;
+- panel con Cloud name, API Key y API Secret (tapado);
+- Media Library vacía;
+- consola con los comandos de User Secrets (valores tapados);
+- carpeta `wwwroot/imagenes/activos` antes del cambio;
+- formulario con la vista previa;
+- aviso de éxito;
+- listado y detalle con la foto.
+
+**Documento técnico:**
+
+- portada, tabla de versiones, requisitos previos e "Importante";
+- almacenamiento en la nube frente a disco y `varbinary`;
+- cómo funciona Cloudinary;
+- el problema en SGMA;
+- creación de la cuenta;
+- User Secrets;
+- frontend;
+- demo en el frontend;
+- armado final con el formato del laboratorio.
+
+**Resumen ejecutivo:**
+
+- portada e identificación;
+- sección 2 (problema);
+- secciones 4 y 5 (ventajas y desventajas);
+- sección 6 (escenario de uso);
+- sección 8 (alternativas);
+- armado final.
+
+### Juntos
+
+- Antes de empezar: confirmar el tema con el profesor y aprobar el paquete nuevo.
+- Buenas prácticas, limitaciones y trabajo futuro (documento técnico), y referencias (los dos documentos).
+- Revisión cruzada: cada uno sigue la guía del otro al pie de la letra sobre su propia máquina. Lo que no funcione tal como está escrito se corrige en la guía.
+- Comprobar que las URL, las capturas y el código de los dos documentos coincidan con el código final.
+
+---
+
 ## Pendientes que no son código
 
 - Conseguir las 12 fotos de los vehículos (semana 6, Integrante A).
