@@ -21,12 +21,10 @@ namespace SGMA.WebAPI.Controllers;
 public class ActivoController : ControllerBase
 {
     private readonly IActivoService _service;
-    private readonly IWebHostEnvironment _env;
 
-    public ActivoController(IActivoService service, IWebHostEnvironment env)
+    public ActivoController(IActivoService service)
     {
         _service = service;
-        _env = env;
     }
 
     /// <summary>
@@ -211,25 +209,28 @@ public class ActivoController : ControllerBase
     /// </summary>
     /// <remarks>
     /// Se envía como multipart/form-data. JPG, PNG o WebP, máximo 2 MB; el tipo se reconoce por el contenido del archivo.
-    /// Solo el Administrador cambia la imagen.
+    /// Solo el Administrador cambia la imagen. Se guarda en Cloudinary con un nombre único
+    /// (sgma/activos/{código}/{GUID}) y el vehículo guarda su URL. La imagen anterior se borra de Cloudinary.
     /// </remarks>
     /// <param name="id" example="1">Id del vehículo.</param>
     /// <param name="imagen">Archivo de imagen.</param>
-    /// <response code="200">Imagen actualizada; data = detalle del vehículo con la ruta de la imagen.</response>
+    /// <response code="200">Imagen actualizada; data = detalle del vehículo con la URL de la imagen.</response>
     /// <response code="400">Falta la imagen, está vacía, pesa más de 2 MB o no es JPG, PNG ni WebP.</response>
     /// <response code="403">El rol no es Administrador.</response>
     /// <response code="404">El vehículo no existe.</response>
+    /// <response code="502">Cloudinary rechazó la imagen o no respondió; el vehículo conserva la imagen anterior.</response>
     [HttpPut("{id:int}/imagen")]
     [Authorize(Policy = AuthorizationPolicies.SoloAdministrador)]
     [ProducesResponseType<Result<ActivoDetailDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<Result<object>>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<Result<object>>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<Result<object>>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<Result<object>>(StatusCodes.Status502BadGateway)]
     public async Task<IActionResult> ActualizarImagenAsync([FromRoute] int id,
         [Required(ErrorMessage = "El campo {0} es obligatorio.")] IFormFile imagen)
     {
         await using var contenido = imagen.OpenReadStream();
-        var result = await _service.ActualizarImagenAsync(id, contenido, imagen.Length, User.GetIdUsuario(), _env.WebRootPath);
+        var result = await _service.ActualizarImagenAsync(id, contenido, imagen.Length, User.GetIdUsuario());
         return StatusCode(result.Status, result);
     }
 

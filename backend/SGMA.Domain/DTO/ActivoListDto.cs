@@ -33,8 +33,8 @@ public record class ActivoListDto
     /// <example>2021</example>
     public short Anio { get; set; }
 
-    /// <summary>Ruta relativa de la imagen; null si no tiene.</summary>
-    /// <example>imagenes/activos/PKP-0001.jpg</example>
+    /// <summary>URL de la imagen en Cloudinary, o ruta relativa de una foto de demostración (imagenes/demo); null si no tiene.</summary>
+    /// <example>https://res.cloudinary.com/sgma/image/upload/v1764300000/sgma/activos/PKP-0001/3f2c9a7e5b1d4c8e9a0b1c2d3e4f5a6b.jpg</example>
     public string? Imagen { get; set; }
 
     /// <summary>Kilometraje actual.</summary>

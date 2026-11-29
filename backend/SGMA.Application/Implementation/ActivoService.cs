@@ -31,16 +31,19 @@ public class ActivoService : IActivoService
     private readonly ICategoriaActivoRepository _categoriaRepository;
     private readonly IUsuarioRepository _usuarioRepository;
     private readonly IPreventivoRepository _preventivoRepository;
+    private readonly IAlmacenamientoArchivos _almacenamiento;
     private readonly IMapper _mapper;
     private readonly ILogger<ActivoService> _logger;
 
     public ActivoService(IActivoRepository repository, ICategoriaActivoRepository categoriaRepository,
-        IUsuarioRepository usuarioRepository, IPreventivoRepository preventivoRepository, IMapper mapper, ILogger<ActivoService> logger)
+        IUsuarioRepository usuarioRepository, IPreventivoRepository preventivoRepository,
+        IAlmacenamientoArchivos almacenamiento, IMapper mapper, ILogger<ActivoService> logger)
     {
         _repository = repository;
         _categoriaRepository = categoriaRepository;
         _usuarioRepository = usuarioRepository;
         _preventivoRepository = preventivoRepository;
+        _almacenamiento = almacenamiento;
         _mapper = mapper;
         _logger = logger;
     }
@@ -319,9 +322,9 @@ public class ActivoService : IActivoService
     public Task<Result<ActivoDetailDto>> DarDeBajaAsync(int id, int idUsuario, string? observacion) =>
         CambiarEstadoAsync(id, SeedIds.EstadoActivoDadoDeBaja, idUsuario, observacion);
 
-    // Guarda la imagen como imagenes/activos/<código>.<ext> dentro de carpetaWeb (wwwroot).
+    // Sube la imagen a Cloudinary como sgma/activos/<código>/<GUID> y guarda su URL en Activo.Imagen.
     // El tipo se decide por los primeros bytes del archivo, no por el nombre ni el Content-Type que manda el cliente.
-    public async Task<Result<ActivoDetailDto>> ActualizarImagenAsync(int id, Stream contenido, long tamano, int idUsuario, string carpetaWeb)
+    public async Task<Result<ActivoDetailDto>> ActualizarImagenAsync(int id, Stream contenido, long tamano, int idUsuario)
     {
         var activo = await _repository.GetForUpdateAsync(id);
 
@@ -343,19 +346,31 @@ public class ActivoService : IActivoService
             return Result<ActivoDetailDto>.Failure(400, "Solicitud inválida",
                 "La imagen debe ser JPG, PNG o WebP.");
 
+        // Nombre único: dos subidas nunca chocan y cada foto nueva tiene otra URL, así que el navegador
+        // no muestra la anterior desde su caché
+        var url = await _almacenamiento.SubirImagenAsync($"sgma/activos/{activo.Codigo}/{Guid.NewGuid():N}", bytes);
+        if (url is null)
+            return Result<ActivoDetailDto>.Failure(502, "Error del almacenamiento",
+                "No se pudo guardar la imagen en la nube. Intente de nuevo.");
+
         var anterior = activo.Imagen;
-        activo.Imagen = $"imagenes/activos/{activo.Codigo}.{extension}";
+        activo.Imagen = url;
 
-        var carpeta = Path.Combine(carpetaWeb, "imagenes", "activos");
-        Directory.CreateDirectory(carpeta);
-        await File.WriteAllBytesAsync(Path.Combine(carpetaWeb, activo.Imagen), bytes);
+        try
+        {
+            await _repository.SaveChangesAsync();
+        }
+        catch
+        {
+            // Compensación: si la base no guardó la URL, nadie usaría la foto recién subida
+            await _almacenamiento.EliminarAsync(url);
+            throw;
+        }
 
-        await _repository.SaveChangesAsync();
-
-        // Si cambió la extensión (p. ej. de .jpg a .png), el archivo viejo queda huérfano: se borra.
-        // Las fotos de demostración (imagenes/demo) son del repositorio y las comparten todas las instalaciones: no se borran.
-        if (anterior is not null && anterior != activo.Imagen && anterior.StartsWith("imagenes/activos/"))
-            File.Delete(Path.Combine(carpetaWeb, anterior));
+        // La anterior se borra solo después de guardar la nueva. EliminarAsync ignora las fotos de demostración
+        // (imagenes/demo), que son del repositorio y las comparten todas las instalaciones.
+        if (anterior is not null)
+            await _almacenamiento.EliminarAsync(anterior);
 
         _logger.LogInformation("Imagen del vehículo {Codigo} actualizada: {Imagen}", activo.Codigo, activo.Imagen);
 
