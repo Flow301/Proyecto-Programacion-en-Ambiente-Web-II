@@ -125,7 +125,7 @@ Se siembra con `HasData`, como la categoría del material.
 - `IdEstadoActivo` (int): obligatorio, FK a `EstadoActivo`.
 - `FechaAdquisicion` (date): obligatorio.
 - `ValorReferencia` (decimal(18,2)): obligatorio.
-- `Imagen` (nvarchar(200)): opcional; ruta relativa del archivo, con el código del vehículo y la extensión del archivo subido (JPG, PNG o WebP), por ejemplo `imagenes/activos/PKP-0001.jpg`.
+- `Imagen` (nvarchar(200)): opcional; ruta relativa del archivo, con el código del vehículo y la extensión del archivo subido (JPG, PNG o WebP), por ejemplo `imagenes/activos/PKP-0001.jpg`. Los vehículos sembrados apuntan a una foto de demostración de `imagenes/demo/`.
 - `Placa` (varchar(10)): obligatorio y único.
 - `Marca` (nvarchar(40)): obligatorio.
 - `Modelo` (nvarchar(40)): obligatorio.
@@ -461,9 +461,7 @@ Formato de cada línea: código — unidad — placa — año — km actual / km
 11. `VAN-0001` — Hyundai H100 — CL-296470 — 2017 — 214 900 / 210 000 — Operativo.
 12. `ADM-0001` — Toyota RAV4 — BKL-482 — 2012 — 241 000 / 236 000 — Dado de Baja (unidad vendida).
 
-Cada vehículo lleva también su descripción, su fecha de adquisición y su valor de referencia en colones. Las imágenes se guardan como `imagenes/activos/<código>.<extensión>` dentro de `wwwroot`.
-
-**Pendiente:** conseguir las 12 fotos, propias o con licencia libre.
+Cada vehículo lleva también su descripción, su fecha de adquisición y su valor de referencia en colones. Las imágenes que sube el Administrador se guardan como `imagenes/activos/<código>.<extensión>` dentro de `wwwroot`, en una carpeta que no se sube al repositorio. Los 12 vehículos se siembran con una foto de demostración, `imagenes/demo/<código>.jpg`, que sí está en el repositorio. Son fotos de Wikimedia Commons con licencia Creative Commons; el autor, la licencia y el enlace de cada una están en `wwwroot/imagenes/demo/CREDITOS.md`. Los vehículos de `AmpliacionSeeder` reciben la foto de su modelo (`imagenes/demo/<modelo>.jpg`, o la del vehículo base del mismo modelo), así que los del mismo modelo la comparten. Si el Administrador sube otra foto, la de demostración no se borra.
 
 Cada vehículo tiene una lectura de uso con su kilometraje actual, registrada por `admin` tres días antes de la siembra (la de `ADM-0001`, antes de su baja). `VAN-0001` no tiene ninguna, a propósito.
 

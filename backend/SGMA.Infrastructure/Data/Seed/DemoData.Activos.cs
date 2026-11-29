@@ -10,7 +10,7 @@ public static partial class DemoData
 {
     // ---------- Vehículos (12) ----------
     // Sin estado ni fecha de registro: los pone DevelopmentSeeder a partir de HistorialActivos.
-    // Imagen vacía hasta tener las 12 fotos (docs/modelo-datos.md, "Pendiente").
+    // La foto la pone DevelopmentSeeder: wwwroot/imagenes/demo/<código>.jpg (créditos en CREDITOS.md de esa carpeta).
     public static List<Activo> Activos() =>
     [
         new() { Codigo = "PKP-0001", Nombre = "Pickup de supervisión de rutas", Descripcion = "Pickup doble cabina para supervisión de rutas y apoyo en carretera.", IdCategoria = SeedIds.CategoriaPickup, FechaAdquisicion = new DateTime(2021, 3, 15), ValorReferencia = 21_500_000m, Placa = "CL-284731", Marca = "Toyota", Modelo = "Hilux 2.4 4x4", Anio = 2021, KilometrajeActual = 86_450, KilometrajeUltimoPreventivo = 80_000 },

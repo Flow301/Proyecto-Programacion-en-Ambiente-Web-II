@@ -194,8 +194,9 @@ public static class AmpliacionSeeder
         // =====================================================================================================
         // Vehículos y órdenes
         // =====================================================================================================
+        // Foto: archivo de wwwroot/imagenes/demo (créditos en CREDITOS.md); los vehículos del mismo modelo la comparten
         private record CategoriaPlan(int IdCategoria, int Cantidad, bool Diesel, int KmDiaMin, int KmDiaMax,
-            (string Marca, string Modelo)[] Modelos, string[] Nombres, string Descripcion, decimal ValorMin, decimal ValorMax, Func<Random, string> Placa);
+            (string Marca, string Modelo, string Foto)[] Modelos, string[] Nombres, string Descripcion, decimal ValorMin, decimal ValorMax, Func<Random, string> Placa);
 
         private static readonly string[] Zonas =
         [
@@ -205,31 +206,31 @@ public static class AmpliacionSeeder
 
         private static readonly CategoriaPlan[] Categorias =
         [
-            new(SeedIds.CategoriaPickup, 12, false, 70, 140, [("Toyota", "Hilux 2.8 4x4"), ("Nissan", "Frontier 4x4"), ("Isuzu", "D-Max 4x4"), ("Mitsubishi", "L200 4x4"), ("Ford", "Ranger XL"), ("Mazda", "BT-50")],
+            new(SeedIds.CategoriaPickup, 12, false, 70, 140, [("Toyota", "Hilux 2.8 4x4", "PKP-0001"), ("Nissan", "Frontier 4x4", "PKP-0002"), ("Isuzu", "D-Max 4x4", "PKP-0003"), ("Mitsubishi", "L200 4x4", "mitsubishi-l200"), ("Ford", "Ranger XL", "ford-ranger"), ("Mazda", "BT-50", "mazda-bt-50")],
                 ["Pickup de supervisión zona {0}", "Pickup de mantenimiento de redes {0}", "Pickup de inspección vial {0}", "Pickup de apoyo logístico {0}"],
                 "Pickup doble cabina asignada a la sede de {0}.", 14_000_000m, 27_000_000m, r => $"CL-{r.Next(320_000, 399_999)}"),
-            new(SeedIds.CategoriaCamionLiviano, 10, true, 100, 180, [("Isuzu", "NPR"), ("Hino", "300 Serie 716"), ("Hyundai", "HD78"), ("Mitsubishi", "Canter"), ("JAC", "1063")],
+            new(SeedIds.CategoriaCamionLiviano, 10, true, 100, 180, [("Isuzu", "NPR", "CML-0001"), ("Hino", "300 Serie 716", "CML-0002"), ("Hyundai", "HD78", "hyundai-hd78"), ("Mitsubishi", "Canter", "mitsubishi-canter"), ("JAC", "1063", "jac-1063")],
                 ["Camión de reparto {0}", "Camión de distribución {0}", "Camión refrigerado {0}"],
                 "Camión liviano para la distribución en la zona de {0}.", 17_000_000m, 31_000_000m, r => $"CL-{r.Next(250_000, 319_999)}"),
-            new(SeedIds.CategoriaCamionPesado, 7, true, 150, 250, [("Freightliner", "M2 106"), ("International", "4300"), ("Volvo", "VM 330"), ("Mercedes-Benz", "Atego 1726")],
+            new(SeedIds.CategoriaCamionPesado, 7, true, 150, 250, [("Freightliner", "M2 106", "CMP-0001"), ("International", "4300", "international-4300"), ("Volvo", "VM 330", "volvo-vm-330"), ("Mercedes-Benz", "Atego 1726", "mercedes-atego")],
                 ["Camión volquete {0}", "Camión de plataforma {0}", "Camión cisterna {0}"],
                 "Camión pesado para carga y materiales en la región de {0}.", 38_000_000m, 64_000_000m, r => $"C-{r.Next(150_000, 199_999)}"),
-            new(SeedIds.CategoriaTractocamion, 5, true, 300, 450, [("Volvo", "FH 460"), ("Kenworth", "T680"), ("Freightliner", "Cascadia"), ("International", "LT 625")],
+            new(SeedIds.CategoriaTractocamion, 5, true, 300, 450, [("Volvo", "FH 460", "TRC-0001"), ("Kenworth", "T680", "kenworth-t680"), ("Freightliner", "Cascadia", "freightliner-cascadia"), ("International", "LT 625", "international-lt")],
                 ["Tractocamión de carga {0}", "Tractocamión de contenedores {0}"],
                 "Tractocamión para el arrastre de contenedores con base en {0}.", 70_000_000m, 98_000_000m, r => $"C-{r.Next(160_000, 199_999)}"),
-            new(SeedIds.CategoriaBusUrbano, 10, true, 150, 220, [("Mercedes-Benz", "OF-1721"), ("Volvo", "B290R"), ("Scania", "K310"), ("Marcopolo", "Torino")],
+            new(SeedIds.CategoriaBusUrbano, 10, true, 150, 220, [("Mercedes-Benz", "OF-1721", "BUS-0001"), ("Volvo", "B290R", "BUS-0002"), ("Scania", "K310", "scania-k310"), ("Marcopolo", "Torino", "marcopolo-torino")],
                 ["Bus urbano ruta San José–{0}"],
                 "Bus urbano de 40 a 45 pasajeros en la ruta hacia {0}.", 45_000_000m, 68_000_000m, r => $"AB-{r.Next(6_000, 7_999)}"),
-            new(SeedIds.CategoriaBusInterurbano, 5, true, 300, 420, [("Scania", "K360"), ("Volvo", "B420R"), ("Irizar", "i6")],
+            new(SeedIds.CategoriaBusInterurbano, 5, true, 300, 420, [("Scania", "K360", "BUI-0001"), ("Volvo", "B420R", "volvo-b420r"), ("Irizar", "i6", "irizar-i6")],
                 ["Bus interurbano ruta San José–{0}"],
                 "Bus interurbano de 50 pasajeros para el servicio de larga distancia a {0}.", 78_000_000m, 96_000_000m, r => $"AB-{r.Next(7_000, 7_999)}"),
-            new(SeedIds.CategoriaMicrobus, 5, true, 120, 180, [("Toyota", "Coaster"), ("Hyundai", "County"), ("Mercedes-Benz", "Sprinter 515")],
+            new(SeedIds.CategoriaMicrobus, 5, true, 120, 180, [("Toyota", "Coaster", "toyota-coaster"), ("Hyundai", "County", "hyundai-county"), ("Mercedes-Benz", "Sprinter 515", "mercedes-sprinter-515")],
                 ["Microbús de personal {0}", "Microbús de traslados {0}"],
                 "Microbús para el traslado de personal en {0}.", 26_000_000m, 42_000_000m, r => $"CL-{r.Next(400_000, 449_999)}"),
-            new(SeedIds.CategoriaVanDeCarga, 4, false, 90, 150, [("Hyundai", "H100"), ("Toyota", "Hiace"), ("Nissan", "Urvan")],
+            new(SeedIds.CategoriaVanDeCarga, 4, false, 90, 150, [("Hyundai", "H100", "VAN-0001"), ("Toyota", "Hiace", "toyota-hiace"), ("Nissan", "Urvan", "nissan-urvan")],
                 ["Van de mensajería {0}", "Van de herramientas {0}"],
                 "Van de carga para paquetería y herramientas en {0}.", 9_000_000m, 19_000_000m, r => $"CL-{r.Next(450_000, 499_999)}"),
-            new(SeedIds.CategoriaMotocicleta, 2, false, 60, 100, [("Honda", "XR150"), ("Yamaha", "XTZ 125")],
+            new(SeedIds.CategoriaMotocicleta, 2, false, 60, 100, [("Honda", "XR150", "yamaha-xtz-125"), ("Yamaha", "XTZ 125", "yamaha-xtz-125")],
                 ["Motocicleta de mensajería {0}"],
                 "Motocicleta para la entrega de documentos en {0}.", 1_400_000m, 2_600_000m, r => $"MOT-{r.Next(500_000, 599_999)}")
         ];
@@ -439,7 +440,7 @@ public static class AmpliacionSeeder
                     int? intervaloPropio = (categoria.IdCategoria == SeedIds.CategoriaPickup && i is 2 or 9) ? 8_000
                         : (categoria.IdCategoria == SeedIds.CategoriaBusUrbano && i == 4) ? 12_000 : null;
                     var intervalo = intervaloPropio ?? intervalos[categoria.IdCategoria];
-                    var (marca, modelo) = Elegir(categoria.Modelos);
+                    var (marca, modelo, foto) = Elegir(categoria.Modelos);
 
                     string placa;
                     do placa = categoria.Placa(rnd); while (!placas.Add(placa));
@@ -455,6 +456,7 @@ public static class AmpliacionSeeder
                         Placa = placa,
                         Marca = marca,
                         Modelo = modelo,
+                        Imagen = $"imagenes/demo/{foto}.jpg",
                         Anio = anio,
                         IntervaloKmPropio = intervaloPropio,
                         FechaRegistro = registro

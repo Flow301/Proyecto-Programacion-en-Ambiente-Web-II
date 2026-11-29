@@ -98,6 +98,9 @@ public static class DevelopmentSeeder
 
         foreach (var activo in activos)
         {
+            // Foto de demostración con licencia libre (wwwroot/imagenes/demo/CREDITOS.md)
+            activo.Imagen = $"imagenes/demo/{activo.Codigo}.jpg";
+
             // Del cambio más antiguo al más reciente; el primero es el registro inicial (sin estado anterior)
             var cambios = DemoData.HistorialActivos
                 .Where(h => h.Codigo == activo.Codigo)

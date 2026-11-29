@@ -352,8 +352,9 @@ public class ActivoService : IActivoService
 
         await _repository.SaveChangesAsync();
 
-        // Si cambió la extensión (p. ej. de .jpg a .png), el archivo viejo queda huérfano: se borra
-        if (anterior is not null && anterior != activo.Imagen)
+        // Si cambió la extensión (p. ej. de .jpg a .png), el archivo viejo queda huérfano: se borra.
+        // Las fotos de demostración (imagenes/demo) son del repositorio y las comparten todas las instalaciones: no se borran.
+        if (anterior is not null && anterior != activo.Imagen && anterior.StartsWith("imagenes/activos/"))
             File.Delete(Path.Combine(carpetaWeb, anterior));
 
         _logger.LogInformation("Imagen del vehículo {Codigo} actualizada: {Imagen}", activo.Codigo, activo.Imagen);
