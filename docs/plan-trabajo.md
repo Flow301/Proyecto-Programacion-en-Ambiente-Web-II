@@ -284,7 +284,8 @@ Objetivo: que la imagen de cada vehículo se guarde en Cloudinary y no en `wwwro
 
 - **Servicio:** Cloudinary con el plan gratuito, que no pide tarjeta.
 - **Paquete:** `CloudinaryDotNet` en `SGMA.Infrastructure`. Se documenta en [convenciones](convenciones.md) antes de agregarlo.
-- **Claves:** `Cloudinary:CloudName`, `Cloudinary:ApiKey` y `Cloudinary:ApiSecret`, en User Secrets.
+- **Cuenta:** una sola, la de A, que es también la de la demo. Cada integrante usa su propia API Key de esa cuenta (Settings → API Keys → Generate New API Key). La de B se la pasa A por mensaje privado. Si una clave se filtra, se desactiva solo esa.
+- **Claves:** `Cloudinary:CloudName`, `Cloudinary:ApiKey` y `Cloudinary:ApiSecret`, en User Secrets. Se guardan sin los `< >` de los ejemplos.
 - **Nombres:** `sgma/activos/{código}/{GUID}`. `Activo.Imagen` guarda la URL completa y no hace falta migración.
 - **Se mantiene igual:** el endpoint `PUT api/Activo/{id}/imagen` y la validación actual (JPG, PNG o WebP de hasta 2 MB, reconocidos por su contenido). Las fotos de demostración siguen en `wwwroot/imagenes/demo`.
 
@@ -335,16 +336,24 @@ Objetivo: que la imagen de cada vehículo se guarde en Cloudinary y no en `wwwro
 
 **Resumen ejecutivo:** sección 3 (integración), sección 7 (demostración), flujo de subida y estrategia de nombres.
 
-### Integrante B: cuenta, frontend, documentación y armado
+### Integrante B: frontend, documentación y armado
 
 **Código y documentación del repositorio**
 
-- Crear la cuenta de Cloudinary de la demo y pasarle a A las claves de forma privada, nunca por el repositorio.
-- README: crear la cuenta y los tres comandos de `dotnet user-secrets set "Cloudinary:..."`.
+- Guardar en sus User Secrets el Cloud name y la API Key propia que A generó en la cuenta de la demo. Sin esas claves, la API no arranca.
+- README: dónde se consiguen las claves (cada integrante tiene su propia API Key en la cuenta del proyecto) y los tres comandos de `dotnet user-secrets set "Cloudinary:..."`.
 - Frontend:
   - quitar el parámetro `?v=` de `VehiculoFormulario.jsx` y `VehiculoDetalle.jsx`;
   - en `urlImagen`, pedir a Cloudinary la miniatura reducida (`c_fill,w_96,h_72,f_auto,q_auto`).
-- [Modelo de datos](modelo-datos.md): `Imagen` guarda la URL de Cloudinary.
+- Pasar su base actual a las fotos de Cloudinary, una sola vez. Una base recreada ya nace así, porque los seeders apuntan a `sgma/demo`:
+
+  ```sql
+  UPDATE Activo
+  SET Imagen = 'https://res.cloudinary.com/bnoqgioq/image/upload/sgma/demo/' + SUBSTRING(Imagen, LEN('imagenes/demo/') + 1, 200)
+  WHERE Imagen LIKE 'imagenes/demo/%';
+  ```
+
+  Si subió fotos con la versión anterior (`imagenes/activos/...`), las vuelve a subir desde el formulario.
 - Probar en el navegador:
   - registrar la Pickup de inspección CL-345120 y subir su foto;
   - verla en el listado y el detalle;
@@ -353,9 +362,9 @@ Objetivo: que la imagen de cada vehículo se guarde en Cloudinary y no en `wwwro
 
 **Capturas:**
 
-- registro en Cloudinary;
+- registro en Cloudinary (con una cuenta de prueba aparte, porque la de la demo ya existe);
 - panel con Cloud name, API Key y API Secret (tapado);
-- Media Library vacía;
+- pantalla de API Keys con el botón Generate New API Key;
 - consola con los comandos de User Secrets (valores tapados);
 - carpeta `wwwroot/imagenes/activos` antes del cambio;
 - formulario con la vista previa;
