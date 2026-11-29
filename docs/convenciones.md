@@ -24,6 +24,7 @@ Versiones verificadas en NuGet el 8 de octubre de 2026. Todas son estables, tien
   - `Microsoft.EntityFrameworkCore.Design` 10.0.13, con `PrivateAssets` en `all`
   - `Microsoft.Extensions.Identity.Core` 10.0.13, para `PasswordHasher`
   - `System.Security.Cryptography.Pkcs` 10.0.13, para corregir una vulnerabilidad de la versión que trae SqlServer
+  - `CloudinaryDotNet` 1.29.3, el SDK oficial de Cloudinary, para guardar las imágenes de los vehículos en la nube (Investigación Aplicada, tema 5). Sus claves van en User Secrets: `Cloudinary:CloudName`, `Cloudinary:ApiKey` y `Cloudinary:ApiSecret`
 - **`SGMA.Application`:**
   - `Mapster` 10.0.13
 - **`SGMA.WebAPI`:**
@@ -34,11 +35,12 @@ Versiones verificadas en NuGet el 8 de octubre de 2026. Todas son estables, tien
   - `Serilog.AspNetCore` 10.0.0, para el log en consola y en archivos diarios (`logs/serilog-AAAAMMDD.txt`)
   - `Microsoft.AspNetCore.Authentication.JwtBearer` 10.0.13, para validar y generar los tokens JWT
 
-Es la misma distribución de paquetes del material de clase, con tres diferencias:
+Es la misma distribución de paquetes del material de clase, con cuatro diferencias:
 
 - Scalar: el material usa la 2.17.4 y nosotros la 2.18.0, el último parche de la misma versión.
 - `SGMA.Infrastructure` agrega `System.Security.Cryptography.Pkcs` para corregir una vulnerabilidad que Visual Studio reporta en la versión que trae `Microsoft.EntityFrameworkCore.SqlServer`.
 - `SGMA.WebAPI` no referencia `Microsoft.Extensions.Identity.Core`: ASP.NET Core ya lo incluye y el SDK lo marca como sobrante (advertencia `NU1510`).
+- `SGMA.Infrastructure` agrega `CloudinaryDotNet` para la investigación aplicada. Lo usan `CloudinaryAlmacenamiento` y `Program.cs`, que registra el cliente.
 
 ### Frontend
 

@@ -1,4 +1,5 @@
 using System.Text;
+using CloudinaryDotNet;
 using Mapster;
 using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -143,6 +144,17 @@ builder.Services.AddAuthorizationBuilder()
         policy => policy.RequireRole(Roles.Administrador, Roles.SolicitanteConsulta))
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
+// Cloudinary: imágenes de los vehículos. Las tres claves viven en User Secrets (ver README, paso 2)
+var cloudinaryCuenta = new Account(
+    builder.Configuration["Cloudinary:CloudName"],
+    builder.Configuration["Cloudinary:ApiKey"],
+    builder.Configuration["Cloudinary:ApiSecret"]);
+if (new[] { cloudinaryCuenta.Cloud, cloudinaryCuenta.ApiKey, cloudinaryCuenta.ApiSecret }.Any(string.IsNullOrWhiteSpace))
+    throw new InvalidOperationException(
+        "Falta la configuración Cloudinary:CloudName, Cloudinary:ApiKey o Cloudinary:ApiSecret. Ver README, paso 2.");
+// Secure: las URL devueltas usan https (no es el valor por defecto del SDK)
+builder.Services.AddSingleton(new Cloudinary(cloudinaryCuenta) { Api = { Secure = true } });
+
 // Contador de intentos fallidos de login por usuario (AuthService)
 builder.Services.AddMemoryCache();
 
@@ -192,6 +204,7 @@ builder.Services.AddMapster();
 // Repositorios y servicios
 builder.Services.AddScoped<ICategoriaActivoRepository, CategoriaActivoRepository>();
 builder.Services.AddScoped<IActivoRepository, ActivoRepository>();
+builder.Services.AddScoped<IAlmacenamientoArchivos, CloudinaryAlmacenamiento>();
 builder.Services.AddScoped<ICategoriaActivoService, CategoriaActivoService>();
 builder.Services.AddScoped<IActivoService, ActivoService>();
 builder.Services.AddScoped<IEspecialidadRepository, EspecialidadRepository>();
@@ -271,7 +284,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Sirve las imágenes subidas: /imagenes/activos/<código>.<ext> (wwwroot)
+// Sirve las fotos de demostración: /imagenes/demo/<archivo>.jpg (wwwroot). Las que sube el Administrador están en Cloudinary
 // Antes de la autenticación: las imágenes no piden token (las carga un <img> del frontend)
 app.UseStaticFiles();
 
