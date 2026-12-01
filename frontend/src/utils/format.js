@@ -80,12 +80,22 @@ export function formatPorcentaje(valor) {
   return vacio(valor) ? SIN_DATO : `${unDecimal.format(Number(valor))} %`
 }
 
-// La API devuelve la imagen relativa a su origen ("/imagenes/activos/PKP-0001.jpg"):
-// el navegador la buscaría en el puerto de Vite, así que se completa con el origen de la API
+// La API devuelve la URL completa de Cloudinary. Una base sembrada antes de Cloudinary puede traer todavía una ruta
+// relativa a su origen ("imagenes/demo/PKP-0001.jpg"): el navegador la buscaría en el puerto de Vite, así que se
+// completa con el origen de la API
 const ORIGEN_API = new URL(import.meta.env?.VITE_API_URL ?? 'http://localhost').origin
 
-export function urlImagen(ruta) {
+// Transformaciones de Cloudinary: la miniatura del listado se pide recortada a 96 × 72 (el doble de lo que ocupa, para
+// pantallas de alta densidad), en el formato y la calidad que mejor le sirvan al navegador. Pesa unos pocos KB.
+export const MINIATURA = 'c_fill,w_96,h_72,f_auto,q_auto'
+
+export function urlImagen(ruta, transformacion) {
   if (!ruta) return null
-  if (/^https?:\/\//i.test(ruta)) return ruta
+  if (/^https?:\/\//i.test(ruta)) {
+    // Solo se transforman las URL de Cloudinary; cualquier otra va tal cual
+    return transformacion && /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//i.test(ruta)
+      ? ruta.replace('/image/upload/', `/image/upload/${transformacion}/`)
+      : ruta
+  }
   return `${ORIGEN_API}/${ruta.replace(/^\/+/, '')}`
 }

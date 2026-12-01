@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { Truck } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { urlImagen } from '@/utils/format'
+import { MINIATURA, urlImagen } from '@/utils/format'
 
 /**
  * Foto del vehículo: miniatura en el listado, grande en el detalle y vista previa en el formulario.
- * - ruta: la que devuelve la API ("imagenes/activos/PKP-0001.jpg") o una URL local de vista previa (blob:).
+ * - ruta: la URL de Cloudinary que devuelve la API o una URL local de vista previa (blob:).
  * - Sin foto, o si no carga, se muestra un recuadro con el ícono de un camión: nunca una imagen rota.
  * - alt: el código y el nombre del vehículo. En el listado va vacío: la fila ya dice cuál es la unidad.
+ * - miniatura: en el listado se pide a Cloudinary la versión reducida, no la foto original.
  */
-export default function ImagenVehiculo({ ruta, alt, className }) {
-  const src = ruta?.startsWith('blob:') ? ruta : urlImagen(ruta)
+export default function ImagenVehiculo({ ruta, alt, miniatura, className }) {
+  const src = ruta?.startsWith('blob:') ? ruta : urlImagen(ruta, miniatura ? MINIATURA : undefined)
   const [fallida, setFallida] = useState(null)
 
   if (!src || fallida === src) {

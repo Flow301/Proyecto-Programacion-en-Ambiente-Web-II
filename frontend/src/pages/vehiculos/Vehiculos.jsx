@@ -74,7 +74,7 @@ export default function Vehiculos() {
           ? { titulo: buscar ? `Ningún vehículo coincide con «${buscar}»` : 'Ningún vehículo coincide con el filtro', tipo: 'sinResultados', accion: <Button variant="outline" onClick={filtros.limpiar}>Limpiar filtros</Button> }
           : { titulo: 'No hay vehículos registrados', accion: esAdmin && <Button asChild><Link to="/vehiculos/nuevo" state={desde}>Nuevo vehículo</Link></Button> }}
         columnas={[
-          { clave: 'imagen', titulo: <span className="sr-only">Foto</span>, render: (v) => <ImagenVehiculo ruta={v.imagen} alt="" className="h-9 w-12" /> },
+          { clave: 'imagen', titulo: <span className="sr-only">Foto</span>, render: (v) => <ImagenVehiculo ruta={v.imagen} alt="" miniatura className="h-9 w-12" /> },
           { clave: 'codigo', titulo: 'Código', fija: true, render: (v) => <Link to={enlace(v)} state={desde} className="font-bold text-primary underline-offset-4 hover:underline">{v.codigo}</Link> },
           { clave: 'nombre', titulo: 'Nombre', recortar: true },
           { clave: 'categoriaNombre', titulo: 'Categoría' },
