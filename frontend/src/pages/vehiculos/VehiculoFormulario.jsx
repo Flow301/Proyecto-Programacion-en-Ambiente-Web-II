@@ -73,7 +73,6 @@ const sinVehiculo = () => Promise.resolve(null)
 // La API además reconoce el tipo por el contenido del archivo, no solo por su nombre.
 const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_IMAGEN = 2 * 1024 * 1024
-const marcaImagen = () => Date.now()
 
 // Formulario del vehículo: nuevo (/vehiculos/nuevo) o edición (/vehiculos/:id/editar). Solo Administrador.
 // El código lo genera la API con el prefijo de la categoría; el estado no se edita aquí (tiene sus acciones).
@@ -122,9 +121,9 @@ function Contenido({ vehiculo, categorias, titulo }) {
       avisarExito(`Vehículo ${data.codigo} ${vehiculo ? 'actualizado' : 'registrado'}`)
       // La imagen va después, en su propio endpoint: los datos ya quedaron guardados aunque la imagen falle
       if (imagen.archivo) {
+        // Cloudinary guarda cada foto con un nombre nuevo (sgma/activos/{código}/{GUID}): la URL cambia y no hay caché que saltar
         try {
           await subirImagenActivo(data.idActivo, imagen.archivo)
-          siguiente.imagen = marcaImagen() // el archivo nuevo puede tener la misma ruta: se pide de nuevo, no del caché
         } catch (err) {
           avisarError({ ...err, message: `Los datos se guardaron, pero la imagen no: ${err.message}` })
         }
