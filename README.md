@@ -178,17 +178,21 @@ cd <carpeta-del-repositorio>
 
 ### 2. Configurar los secretos locales
 
-Cada uno guarda su cadena de conexión, la contraseña del administrador inicial y la clave de firma del JWT en *User Secrets*, fuera del repositorio. Así `appsettings.json` es igual para los dos y ningún secreto llega a GitHub.
+Cada uno guarda su cadena de conexión, la contraseña del administrador inicial, la clave de firma del JWT y las claves de Cloudinary en *User Secrets*, fuera del repositorio. Así `appsettings.json` es igual para los dos y ningún secreto llega a GitHub.
 
 ```powershell
 cd backend
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=SGMA;Trusted_Connection=True;TrustServerCertificate=True" --project SGMA.WebAPI
 dotnet user-secrets set "Seed:AdminPassword" "<contraseña-del-admin>" --project SGMA.WebAPI
 dotnet user-secrets set "Jwt:Key" "<clave-aleatoria-de-al-menos-32-caracteres>" --project SGMA.WebAPI
+dotnet user-secrets set "Cloudinary:CloudName" "<cloud-name>" --project SGMA.WebAPI
+dotnet user-secrets set "Cloudinary:ApiKey" "<api-key>" --project SGMA.WebAPI
+dotnet user-secrets set "Cloudinary:ApiSecret" "<api-secret>" --project SGMA.WebAPI
 ```
 
 - `TrustServerCertificate=True` es necesario porque la instancia local usa un certificado autofirmado.
 - `Jwt:Key` firma los tokens. Cualquier texto aleatorio de 32 caracteres o más sirve, y cada uno puede tener la suya. Para generar una en PowerShell: `$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)`.
+- Las imágenes de los vehículos se guardan en Cloudinary (ver las [convenciones](docs/convenciones.md)). El proyecto usa una sola cuenta, y cada integrante tiene su propia API Key en ella (*Settings → API Keys → Generate New API Key*): si una se filtra, se desactiva solo esa. El Cloud name es el mismo para los dos. Los valores se escriben sin los `< >` de los ejemplos.
 - Los secretos quedan en `%APPDATA%\Microsoft\UserSecrets\`, en la carpeta del `UserSecretsId` de `SGMA.WebAPI`. Para revisarlos: `dotnet user-secrets list --project SGMA.WebAPI`.
 
 ### 3. Crear la base de datos
@@ -257,6 +261,8 @@ En ambiente Development, el `DevelopmentSeeder` crea además estos usuarios, tod
 
 - **`Falta la configuración Seed:AdminPassword` al ejecutar la API o un comando de EF:** falta el secreto del paso 2.
 - **`Falta la configuración Jwt:Key` al ejecutar la API o un comando de EF:** falta el secreto del paso 2, o la clave tiene menos de 32 caracteres.
+- **`Falta la configuración Cloudinary:CloudName, Cloudinary:ApiKey o Cloudinary:ApiSecret` al ejecutar la API:** falta alguna de las tres claves de Cloudinary del paso 2.
+- **502 al subir la imagen de un vehículo:** Cloudinary rechazó la subida o no respondió. Revisar la conexión a internet y que la API Key y el API Secret sean los de la cuenta del proyecto y estén activos.
 - **401 en todos los endpoints de Scalar:** falta pegar el token del login, o ya pasaron sus 60 minutos.
 - **Error de certificado al conectar con SQL Server:** la cadena de conexión debe incluir `TrustServerCertificate=True`.
 - **La API se cierra al arrancar con un error de conexión (`Error Number:2`):** el servicio de SQL Server está detenido, algo común después de reiniciar si su inicio es manual. Se inicia desde *Servicios* de Windows (`SQL Server (MSSQLSERVER)`) o con `Start-Service MSSQLSERVER` en un PowerShell como administrador.
