@@ -45,6 +45,8 @@ Los permisos no son solo visuales: la API valida el rol en cada endpoint protegi
 **Validaciones y reglas de negocio.**
 
 - El código y la placa son únicos en el sistema.
+- *Decisión del equipo:* la placa solo admite letras, números y guiones entre ellos, por ejemplo `CL-284731`.
+- *Decisión del equipo:* el año de fabricación no puede ser posterior al año actual, y la fecha de adquisición no puede ser anterior al año de fabricación.
 - La categoría debe existir.
 - Un vehículo nunca se elimina físicamente. "Dar de baja" lo pasa al estado Dado de Baja; así se conservan sus órdenes y su historial, que no se puede borrar.
 - Todo vehículo nace en estado Operativo.
@@ -56,13 +58,14 @@ Los permisos no son solo visuales: la API valida el rol en cada endpoint protegi
 - Un vehículo En Mantenimiento no admite una nueva orden abierta, salvo que sea de un tipo de naturaleza Emergencia. Se valida al crear la orden (ver 7.5).
 - El kilometraje nunca disminuye, y el kilometraje del último preventivo no puede ser mayor que el actual. Después del registro, el kilometraje solo cambia con una lectura de uso (ver 7.9); el PUT del vehículo no lo modifica.
 - La imagen debe ser JPG, PNG o WebP y pesar como máximo 2 MB.
+- *Decisión del equipo:* la imagen se guarda en Cloudinary y el vehículo guarda su URL (Investigación Aplicada, tema 5). Se carga y se reemplaza, pero no se quita sin poner otra: el enunciado pide cargar y actualizar. Al reemplazarla, la anterior se borra de Cloudinary después de guardar la nueva.
 - Todo cambio de estado, incluido el registro inicial, genera una entrada en el historial (ver 7.8).
 
 **Permisos.**
 
 - Administrador: CRUD completo y cambios manuales de estado.
 - Coordinador/Técnico: consulta.
-- Solicitante/Consulta: consulta.
+- Solicitante/Consulta: consulta. El listado no le muestra el filtro por categoría, porque la consulta de categorías es solo para Administrador y Coordinador.
 
 **Avance.** El CRUD, la imagen, el código, la baja lógica, los cambios manuales con su historial y todas las validaciones van en el Avance 1. Los cambios automáticos provocados por las órdenes van en el Avance 2.
 
