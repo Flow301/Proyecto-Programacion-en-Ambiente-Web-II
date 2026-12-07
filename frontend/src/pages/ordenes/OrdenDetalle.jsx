@@ -155,59 +155,64 @@ export default function OrdenDetalle() {
         </div>
       </div>
 
-      <BloqueSeccion
-        titulo="Técnicos y horas"
-        detalle={`${o.cantidadTecnicos} ${o.cantidadTecnicos === 1 ? 'técnico' : 'técnicos'} · ${formatHoras(o.totalHoras)} en total`}
-        sinRelleno
-        acciones={puede.has('asignarTecnicos') && <Button variant="outline" onClick={() => setDialogo({ accion: 'asignarTecnicos' })}><Plus aria-hidden="true" />Asignar técnicos</Button>}
-      >
-        <TablaPaginada
-          titulo={`Técnicos de la orden ${o.codigo}`}
-          nombre="técnicos"
-          className="rounded-none border-0 border-t"
-          filas={o.tecnicos ?? []}
-          claveFila={(t) => t.idTecnico}
-          vacio={{ titulo: 'Sin técnicos asignados', mensaje: 'Se asignan al iniciar la orden.' }}
-          pie={{ tecnicoNombreCompleto: 'Total', horasTrabajadas: formatHoras(o.totalHoras), subtotal: formatColones(o.costoManoObra) }}
-          columnas={[
-            { clave: 'tecnicoNombreCompleto', titulo: 'Técnico', render: (t) => <strong>{t.tecnicoNombreCompleto}</strong> },
-            { clave: 'especialidad', titulo: 'Especialidad', render: () => o.tipoMantenimientoEspecialidadRequeridaNombre },
-            { clave: 'fechaAsignacion', titulo: 'Asignado', render: (t) => formatFecha(t.fechaAsignacion) },
-            { clave: 'tarifaHora', titulo: 'Tarifa registrada', derecha: true, render: (t) => `${formatColones(t.tarifaHora)} / h` },
-            { clave: 'horasTrabajadas', titulo: 'Horas', derecha: true, render: (t) => formatHoras(t.horasTrabajadas) },
-            { clave: 'subtotal', titulo: 'Mano de obra', derecha: true, render: (t) => formatColones(t.subtotal) },
-            ...(puede.has('registrarHoras') ? [{
-              clave: 'acciones', titulo: <span className="sr-only">Acciones</span>, derecha: true,
-              render: (t) => <Button variant="ghost" size="sm" onClick={() => setDialogo({ accion: 'registrarHoras', tecnico: t })}><Clock aria-hidden="true" />Registrar horas</Button>,
-            }] : []),
-          ]}
-        />
-      </BloqueSeccion>
+      {/* El Solicitante/Consulta no recibe técnicos ni repuestos (requerimientos 7.5): sin estas tablas no ve listas vacías */}
+      {!esSolicitante && (
+        <>
+          <BloqueSeccion
+            titulo="Técnicos y horas"
+            detalle={`${o.cantidadTecnicos} ${o.cantidadTecnicos === 1 ? 'técnico' : 'técnicos'} · ${formatHoras(o.totalHoras)} en total`}
+            sinRelleno
+            acciones={puede.has('asignarTecnicos') && <Button variant="outline" onClick={() => setDialogo({ accion: 'asignarTecnicos' })}><Plus aria-hidden="true" />Asignar técnicos</Button>}
+          >
+            <TablaPaginada
+              titulo={`Técnicos de la orden ${o.codigo}`}
+              nombre="técnicos"
+              className="rounded-none border-0 border-t"
+              filas={o.tecnicos ?? []}
+              claveFila={(t) => t.idTecnico}
+              vacio={{ titulo: 'Sin técnicos asignados', mensaje: 'Se asignan al iniciar la orden.' }}
+              pie={{ tecnicoNombreCompleto: 'Total', horasTrabajadas: formatHoras(o.totalHoras), subtotal: formatColones(o.costoManoObra) }}
+              columnas={[
+                { clave: 'tecnicoNombreCompleto', titulo: 'Técnico', render: (t) => <strong>{t.tecnicoNombreCompleto}</strong> },
+                { clave: 'especialidad', titulo: 'Especialidad', render: () => o.tipoMantenimientoEspecialidadRequeridaNombre },
+                { clave: 'fechaAsignacion', titulo: 'Asignado', render: (t) => formatFecha(t.fechaAsignacion) },
+                { clave: 'tarifaHora', titulo: 'Tarifa registrada', derecha: true, render: (t) => `${formatColones(t.tarifaHora)} / h` },
+                { clave: 'horasTrabajadas', titulo: 'Horas', derecha: true, render: (t) => formatHoras(t.horasTrabajadas) },
+                { clave: 'subtotal', titulo: 'Mano de obra', derecha: true, render: (t) => formatColones(t.subtotal) },
+                ...(puede.has('registrarHoras') ? [{
+                  clave: 'acciones', titulo: <span className="sr-only">Acciones</span>, derecha: true,
+                  render: (t) => <Button variant="ghost" size="sm" onClick={() => setDialogo({ accion: 'registrarHoras', tecnico: t })}><Clock aria-hidden="true" />Registrar horas</Button>,
+                }] : []),
+              ]}
+            />
+          </BloqueSeccion>
 
-      <BloqueSeccion
-        titulo="Repuestos"
-        sinRelleno
-        acciones={puede.has('registrarRepuestos') && <Button variant="outline" onClick={() => setDialogo({ accion: 'registrarRepuestos' })}><Plus aria-hidden="true" />Agregar repuesto</Button>}
-      >
-        <TablaPaginada
-          titulo={`Repuestos consumidos y pendientes de la orden ${o.codigo}`}
-          nombre="repuestos"
-          className="rounded-none border-0 border-t"
-          filas={[...pendientes.map((p) => ({ ...p, pendiente: true })), ...detalleRepuestos]}
-          claveFila={(r) => (r.pendiente ? `p-${r.idRepuesto}` : `d-${r.numeroLinea}`)}
-          vacio={{ titulo: 'Sin repuestos registrados' }}
-          // Los pendientes no suman: todavía no salieron del inventario
-          pie={{ repuestoCodigo: 'Subtotal de repuestos', subtotal: formatColones(o.costoRepuestos) }}
-          columnas={[
-            { clave: 'repuestoCodigo', titulo: 'Código', render: (r) => <strong>{r.repuestoCodigo}</strong> },
-            { clave: 'repuestoNombre', titulo: 'Repuesto', recortar: true },
-            { clave: 'estado', titulo: 'Estado', render: (r) => <BadgeEstado estado={r.pendiente ? 'Pendiente' : 'Consumido'} /> },
-            { clave: 'cantidad', titulo: 'Cantidad', derecha: true, render: (r) => formatNumero(r.cantidad) },
-            { clave: 'costoUnitario', titulo: 'Costo unitario', derecha: true, render: (r) => (r.pendiente ? <span className="text-sm text-muted-foreground">Stock {formatNumero(r.repuestoStockActual)}</span> : formatColones(r.costoUnitario)) },
-            { clave: 'subtotal', titulo: 'Subtotal', derecha: true, render: (r) => (r.pendiente ? '' : formatColones(r.subtotal)) },
-          ]}
-        />
-      </BloqueSeccion>
+          <BloqueSeccion
+            titulo="Repuestos"
+            sinRelleno
+            acciones={puede.has('registrarRepuestos') && <Button variant="outline" onClick={() => setDialogo({ accion: 'registrarRepuestos' })}><Plus aria-hidden="true" />Agregar repuesto</Button>}
+          >
+            <TablaPaginada
+              titulo={`Repuestos consumidos y pendientes de la orden ${o.codigo}`}
+              nombre="repuestos"
+              className="rounded-none border-0 border-t"
+              filas={[...pendientes.map((p) => ({ ...p, pendiente: true })), ...detalleRepuestos]}
+              claveFila={(r) => (r.pendiente ? `p-${r.idRepuesto}` : `d-${r.numeroLinea}`)}
+              vacio={{ titulo: 'Sin repuestos registrados' }}
+              // Los pendientes no suman: todavía no salieron del inventario
+              pie={{ repuestoCodigo: 'Subtotal de repuestos', subtotal: formatColones(o.costoRepuestos) }}
+              columnas={[
+                { clave: 'repuestoCodigo', titulo: 'Código', render: (r) => <strong>{r.repuestoCodigo}</strong> },
+                { clave: 'repuestoNombre', titulo: 'Repuesto', recortar: true },
+                { clave: 'estado', titulo: 'Estado', render: (r) => <BadgeEstado estado={r.pendiente ? 'Pendiente' : 'Consumido'} /> },
+                { clave: 'cantidad', titulo: 'Cantidad', derecha: true, render: (r) => formatNumero(r.cantidad) },
+                { clave: 'costoUnitario', titulo: 'Costo unitario', derecha: true, render: (r) => (r.pendiente ? <span className="text-sm text-muted-foreground">Stock {formatNumero(r.repuestoStockActual)}</span> : formatColones(r.costoUnitario)) },
+                { clave: 'subtotal', titulo: 'Subtotal', derecha: true, render: (r) => (r.pendiente ? '' : formatColones(r.subtotal)) },
+              ]}
+            />
+          </BloqueSeccion>
+        </>
+      )}
 
       {/* key: tras cada acción el historial se vuelve a pedir desde la primera página, donde está el cambio nuevo */}
       <HistorialOrden key={version} idOrden={o.idOrden} />
